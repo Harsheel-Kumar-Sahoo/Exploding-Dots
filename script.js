@@ -29,7 +29,7 @@ function Board(host, o) {
             const btn = (l, fn, off) => { const q = document.createElement('button'); q.className = 'btn'; q.textContent = l; q.disabled = off; q.setAttribute('aria-label', l + ' in ' + n); q.onclick = fn; x.append(q) };
             el(`${B.p[i]} dots${B.n[i] ? `, ${B.n[i]} anti` : ''}`, x);
             if (full(i)) btn('Explode!', () => B.trade(i), !ok(i));
-            btn('+ dot', () => B.put(i, 'p', 1)); btn('+ anti', () => B.put(i, 'n', 1))
+            btn('+ dot', () => B.put(i, 'p', 1)); btn('+ anti', () => B.put(i, 'n', 1)); btn('− dot', () => B.put(i, 'p', -1), !B.p[i]); btn('− anti', () => B.put(i, 'n', -1), !B.n[i])
         });
         if (t) { ((key && $(`[aria-label="${key}"]`, bd)) || $(`[data-i="${f}"] button`, bd))?.focus({ preventScroll: true }); say(t) }
         o.change && o.change(B)
@@ -179,21 +179,17 @@ function maker(host, op, win) {
 }
 function puzzle(a, op, b) {
     M.innerHTML = ''; const h = el(`<h2>Secret puzzle from a classmate</h2><p>Solve ${a} ${op == '+' ? '+' : '−'} ${b}. Put the dots on the board yourself.</p>`, M); h.className = 'lab';
-    staged(h, { s: [a, op == '+' ? b : -b], a: String(op == '+' ? a + b : a - b), h: 'Not yet. Read each box from left to right.' }, () => { pop('Unlocked! You solved it.', 'Make your own', () => go('try')); if (!$('[data-go]', h)) el('<button class="btn" data-go="try">Make your own</button>', h) })
+    staged(h, { s: [a, op == '+' ? b : -b], a: String(op == '+' ? a + b : a - b), h: 'Not yet. Read each box from left to right.' }, () => { const make = () => { ci = 8; go('chal') }; pop('Unlocked! You solved it.', 'Make your own', make); if (!$('.make', h)) { const q = el('<button class="btn make">Make your own</button>', h); q.onclick = make } })
 }
 // ---- free play
 let base = 10, timer;
-function tryIt(chain) {
-    clearInterval(timer); M.innerHTML = `<h2>Try it</h2><label><b>Trade rule: ${base} for 1</b><br><input type="range" min="2" max="12" value="${base}"></label><div><button class="btn alt">Chain reaction</button><button class="btn">Slow auto trade</button><button class="btn">Clear</button></div><div class="live" aria-live="polite"></div>`;
-    const info = $('.live', M); let count = 0, was; const h = el('', M);
-    const B = Board(h, { base, free: 1, start: chain ? [[0, base - 1, base - 1, base - 1]] : [], change: x => { const v = x.value(); const k = x.p.length; info.innerHTML = `Value on the board<strong>${v}</strong>${x.p.map((d, i) => `${d - x.n[i]} × ${base ** (k - 1 - i)}`).join(' + ')}<br>Trades: ${was === undefined ? 0 : count}` } }); was = 1;
+function tryIt() {
+    M.innerHTML = `<h2>Try it</h2><label><b>Trade rule: ${base} for 1</b><br><input type="range" min="2" max="12" value="${base}"></label><div><button class="btn">Clear</button></div><div class="live" aria-live="polite"></div>`;
+    const info = $('.live', M), h = el('', M); let count = 0;
+    const B = Board(h, { base, free: 1, change: x => { const k = x.p.length; info.innerHTML = `Value on the board<strong>${x.value()}</strong>${x.p.map((d, i) => `${d - x.n[i]} × ${base ** (k - 1 - i)}`).join(' + ')}<br>Trades: ${count}` } });
     const trade = B.trade; B.trade = i => { count++; trade(i) };
-    $('input', M).onchange = e => { base = +e.target.value; tryIt() };
-    const [c, a, cl] = M.querySelectorAll('.btn'); cl.onclick = () => tryIt();
-    const run = () => { clearInterval(timer); timer = setInterval(() => { if (dlg.open) return; for (let i = 3; i >= 0; i--) { if (B.p[i] && B.n[i]) return B.cancel(i); if (i && (B.p[i] >= base || B.n[i] >= base)) return B.trade(i) } clearInterval(timer) }, 1200) };
-    a.onclick = run; c.onclick = () => { tryIt(true) };
-    if (chain) { B.say('One more dot is coming…'); timer = setTimeout(() => { B.put(3, 'p', 1); run() }, 1200) }
-    el('<h3>Make your own puzzle</h3>', M); maker(M, '+'); maker(M, '-'); el('<button class="btn alt" data-go="miss">Next: Missions</button>', M)
+    $('input', M).onchange = e => { base = +e.target.value; tryIt() }; $('.btn', M).onclick = () => tryIt();
+    el('<button class="btn alt" data-go="miss">Next: Missions</button>', M)
 }
 // ---- pages
 const dots = Array.from({ length: 10 }, (_, i) => `<circle class="d" style="animation-delay:${i * .06}s" cx="${235 + i % 5 * 15}" cy="${65 + (i / 5 | 0) * 18}" r="6" fill="#1B6B87"/>`).join('');
