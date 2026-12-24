@@ -485,3 +485,78 @@ html.hc {
         animation: none !important
     }
 }
+
+textarea {
+    width: 100%;
+    font: inherit;
+    color: var(--navy);
+    border: 3px solid var(--navy);
+    border-radius: 12px;
+    padding: 10px
+}
+
+input,
+.lab input {
+    color: #1F3F52;
+    background: #fff
+}
+
+.live {
+    background: var(--cream);
+    border: 3px solid var(--navy);
+    border-radius: 18px;
+    text-align: center;
+    padding: 8px;
+    margin: 8px 0
+}
+
+.live strong {
+    display: block;
+    font: 3.4rem 'Bebas Neue', Impact;
+    line-height: 1.1
+}
+
+.points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    padding: 0
+}
+
+.points li {
+    border: 3px solid var(--navy);
+    border-radius: 99px;
+    padding: 2px 12px;
+    background: #fff;
+    color: #1F3F52;
+    font-weight: 700
+}
+
+.points [aria-current] {
+    background: var(--navy);
+    color: #fff
+}
+
+.points .done {
+    background: #1F7A4D;
+    color: #fff
+}
+
+.lab .panel {
+    color: #1F3F52
+}
+
+.lab .tok {
+    border-radius: 50%;
+    rotate: none
+}
+
+.lab .tok.anti {
+    color: #F2C94C
+}
+
+.lab .btn.alt {
+    background: #F2C94C;
+    color: #1F3F52
+}
