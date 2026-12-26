@@ -10,7 +10,7 @@ function add(B, v) { const k = B.p.length; if (Array.isArray(v)) v.forEach((c, i
 function Board(host, o) {
     const k = o.boxes || 4, b = o.base || 10, B = { p: Array(k).fill(0), n: Array(k).fill(0), peak: 0 }, N = names(k, b); (o.start || []).forEach(v => add(B, v));
     const root = el('<div class="tray"></div><div class="board"></div><div></div><div class="msg" aria-live="polite"></div>', host), [tray, bd, tools, msg] = root.children;
-    const say = t => { msg.textContent = t; if (/^(Boom|Unexploded)/.test(t)) pop(t) }, full = i => i > 0 && (B.p[i] >= b || B.n[i] >= b), both = i => B.p[i] && B.n[i], ok = i => o.lock == null || o.lock == i;
+    const say = t => { msg.textContent = t; }, full = i => i > 0 && (B.p[i] >= b || B.n[i] >= b), both = i => B.p[i] && B.n[i], ok = i => o.lock == null || o.lock == i;
     B.value = () => B.p.reduce((s, v, i) => s + (v - B.n[i]) * b ** (k - 1 - i), 0);
     B.settled = () => !B.p.some((v, i) => both(i) || full(i)) && !(B.p.some(x => x) && B.n.some(x => x));
     B.redraw = () => draw(); B.set = (p, n) => { B.p = p.slice(); B.n = n.slice(); draw() };
